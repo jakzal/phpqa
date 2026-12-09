@@ -1,0 +1,85 @@
+name: Diagnose build failure
+
+on:
+    workflow_run:
+        workflows: [Build]
+        types: [completed]
+
+permissions:
+    actions: read
+    checks: write
+    id-token: write
+
+jobs:
+    diagnose:
+        runs-on: ubuntu-latest
+        name: Diagnose
+        if: >-
+            github.event.workflow_run.conclusion == 'failure'
+            && github.repository_owner == 'jakzal'
+            && (github.event.workflow_run.head_branch == 'master'
+                || github.event.workflow_run.event == 'release')
+        env:
+            OPENCODE_VERSION: "2.5.0"
+            OPENCODE_MODEL: opencode-go/glm-5.3-flash
+        steps:
+            -   uses: actions/checkout@v6
+                with:
+                    ref: ${{ github.event.workflow_run.head_sha }}
+
+            -   name: Fetch logs of failed steps
+                env:
+                    GH_TOKEN: ${{ github.token }}
+                run: |
+                    deadline=$(( $(date +%s) + 300 ))
+                    until gh run view ${{ github.event.workflow_run.id }} --log-failed > failed-debug.log 2>> gh-errors.log && [ -s failed-debug.log ]; do
+                        if [ "$(date +%s)" -ge "$deadline" ]; then
+                            echo "::warning::Build logs never became available for diagnosis within 5 minutes."
+                            cat gh-errors.log || true
+                            exit 1
+                        fi
+                        echo "Logs not yet available (archiving takes a moment) — retrying in 15 seconds..."
+                        sleep 15
+                    done
+
+            -   name: Install opencode
+                run: curl -fsSL https://opencode.ai/install | bash -s -- --version "$OPENCODE_VERSION"
+
+            -   name: Sign in to OpenCode
+                env:
+                    AUDIENCE: https://opencode.ai/console
+                run: |
+                    oidc=$(curl -sSf --oauth2-bearer "$ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+                        "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=$AUDIENCE" | jq -r .value)
+                    token=$(curl -sSf https://opencode.ai/console/auth/oauth/token \
+                        -d grant_type=urn:ietf:params:oauth:grant-type:token-exchange \
+                        -d subject_token_type=urn:ietf:params:oauth:token-type:jwt \
+                        -d client_id=sk_cc4be0ae-0111-45dd-9a41-df7032abffa5 \
+                        -d subject_token="$oidc" | jq -r .access_token)
+                    echo "::add-mask::$token"
+                    echo "OPENCODE_API_KEY=$token" >> "$GITHUB_ENV"
+
+            -   name: Diagnose with opencode
+                if: env.OPENCODE_API_KEY != ''
+                id: diagnose
+                run: |
+                    opencode run --auto -m "$OPENCODE_MODEL" \
+                        --file failed-debug.log \
+                        "$(cat .github/diagnose-prompt.md)" | tee diagnosis.md
+
+            -   name: Annotate Build
+                if: steps.diagnose.outcome == 'success' && hashFiles('diagnosis.md') != ''
+                run: cat diagnosis.md >> "$GITHUB_STEP_SUMMARY"
+
+            -   name: Annotate the failed Build commit
+                if: steps.diagnose.outcome == 'success' && hashFiles('diagnosis.md') != ''
+                env:
+                    GH_TOKEN: ${{ github.token }}
+                run: |
+                    gh api "repos/${{ github.repository }}/check-runs" \
+                        -f name="Failure diagnosis" \
+                        -f head_sha="${{ github.event.workflow_run.head_sha }}" \
+                        -f status="completed" \
+                        -f conclusion="neutral" \
+                        -f "output[title]=Build failure diagnosis" \
+                        -F "output[summary]=@diagnosis.md"
