@@ -12,18 +12,18 @@ Docker hub repository: https://hub.docker.com/r/jakzal/phpqa/
 ### Debian
 
 * `latest`, `debian` ([Dockerfile](https://github.com/jakzal/phpqa/blob/master/Dockerfile))
-* `v1.126.0`, `v1.126`, `v1.126.0-debian`, `v1.126-debian` ([Dockerfile](https://github.com/jakzal/phpqa/blob/vv1.126.0/Dockerfile))
-* `v1.126.0-php8.3`, `v1.126-php8.3`, `php8.3-debian`, `php8.3` ([Dockerfile](https://github.com/jakzal/phpqa/blob/vv1.126.0/Dockerfile))
-* `v1.126.0-php8.4`, `v1.126-php8.4`, `php8.4-debian`, `php8.4` ([Dockerfile](https://github.com/jakzal/phpqa/blob/vv1.126.0/Dockerfile))
-* `v1.126.0-php8.5`, `v1.126-php8.5`, `php8.5-debian`, `php8.5` ([Dockerfile](https://github.com/jakzal/phpqa/blob/vv1.126.0/Dockerfile))
+* `1.126.0`, `1.126`, `1.126.0-debian`, `1.126-debian` ([Dockerfile](https://github.com/jakzal/phpqa/blob/1.126.0/Dockerfile))
+* `1.126.0-php8.3`, `1.126-php8.3`, `php8.3-debian`, `php8.3` ([Dockerfile](https://github.com/jakzal/phpqa/blob/1.126.0/Dockerfile))
+* `1.126.0-php8.4`, `1.126-php8.4`, `php8.4-debian`, `php8.4` ([Dockerfile](https://github.com/jakzal/phpqa/blob/1.126.0/Dockerfile))
+* `1.126.0-php8.5`, `1.126-php8.5`, `php8.5-debian`, `php8.5` ([Dockerfile](https://github.com/jakzal/phpqa/blob/1.126.0/Dockerfile))
 
 ### Alpine
 
 * `alpine` ([Dockerfile](https://github.com/jakzal/phpqa/blob/master/Dockerfile))
-* `v1.126.0-alpine`, `v1.126-alpine`, ([Dockerfile](https://github.com/jakzal/phpqa/blob/vv1.126.0/Dockerfile))
-* `v1.126.0-php8.3-alpine`, `v1.126-php8.3-alpine`, `php8.3-alpine` ([Dockerfile](https://github.com/jakzal/phpqa/blob/vv1.126.0/Dockerfile))
-* `v1.126.0-php8.4-alpine`, `v1.126-php8.4-alpine`, `php8.4-alpine` ([Dockerfile](https://github.com/jakzal/phpqa/blob/vv1.126.0/Dockerfile))
-* `v1.126.0-php8.5-alpine`, `v1.126-php8.5-alpine`, `php8.5-alpine` ([Dockerfile](https://github.com/jakzal/phpqa/blob/vv1.126.0/Dockerfile))
+* `1.126.0-alpine`, `1.126-alpine`, ([Dockerfile](https://github.com/jakzal/phpqa/blob/1.126.0/Dockerfile))
+* `1.126.0-php8.3-alpine`, `1.126-php8.3-alpine`, `php8.3-alpine` ([Dockerfile](https://github.com/jakzal/phpqa/blob/1.126.0/Dockerfile))
+* `1.126.0-php8.4-alpine`, `1.126-php8.4-alpine`, `php8.4-alpine` ([Dockerfile](https://github.com/jakzal/phpqa/blob/1.126.0/Dockerfile))
+* `1.126.0-php8.5-alpine`, `1.126-php8.5-alpine`, `php8.5-alpine` ([Dockerfile](https://github.com/jakzal/phpqa/blob/1.126.0/Dockerfile))
 
 
 Updated daily: `latest`, `debian`, `alpine`, `php8.5`, `php8.5-alpine`, etc.
