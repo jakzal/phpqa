@@ -1,0 +1,42 @@
+# CI/CD & Release Flow
+
+Source of truth: `.github/workflows/`, `Makefile`.
+
+## Workflows
+
+```mermaid
+flowchart TD
+    CRON[daily cron 00:00] --> BUILD
+    MASTER[master push] --> BUILD
+    TAG[git tag v* / release] --> BUILD
+    PR[pull request] --> BUILD
+
+    BUILD[Build matrix:<br/>debian/alpine × PHP 8.3/8.4/8.5<br/>build amd64+arm64, load, test, push]
+    BUILD -->|push only| VERIFY[Verify:<br/>docker run pushed image<br/>amd64 + arm64 via QEMU]
+    MASTER --> AUTO[auto-release job / cron<br/>if last Build green → make release]
+    TAG --> RELEASE[release.yml: creates GH release]
+    UPSTREAM[toolbox changes] --> UPDATE[update-toolbox.yml<br/>bumps TOOLBOX_VERSION PR]
+    BUILD -.failed run.-> DIAG[diagnose.yml: AI triage of failed jobs<br/>prompt: .github/diagnose-prompt.md]
+```
+
+## Tag scheme (computed in build.yml)
+
+- `master` push or daily cron: `php8.3-debian`, `php8.3` (only for newest PHP on newest flavour), `debian`, `alpine`, `latest`.
+- Git tag `vX.Y.Z`: `X.Y.Z-{flavour}`, `X.Y-{flavour}`, `X.Y.Z-php{V}`, `X.Y-php{V}`, `X.Y.Z-php{V}-{flavour}`, ... plus plain `X.Y.Z` for newest combo. Patch tags are immutable once published.
+- Push condition: tag ref or master, and repository owner is `jakzal` (forks never push).
+
+## Release bookkeeping (Makefile)
+
+- The current version number is embedded in the README tags table; `make readme-release` extracts it.
+- `make next-patch-release` bumps the patch digit; `make release` rewrites README, commits, tags, pushes, creates the GH release (`hub release create`, "🤖 Automagically created release.").
+- `make auto-release` gates the release on the last `Build` conclusion being `success`.
+
+## Test step in CI
+
+`docker run --rm --pull never $BUILD_TAG php /tools/toolbox test` — toolbox runs its own smoke test for every installed tool; `docker run ... $BUILD_TAG` with no args lists tools.
+
+## Secrets
+
+- `DOCKER_HUB_TOKEN` (docker/login-action), `GITHUB_TOKEN` passed as buildx secrets `composer.auth` and `phive.auth` so PHAR/composer installs can hit api.github.com.
+
+Related: `../docker/summary.md`, `../practices.md`.
