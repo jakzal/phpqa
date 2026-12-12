@@ -43,7 +43,7 @@ jobs:
                     done
 
             -   name: Install opencode
-                run: curl -fsSL https://opencode.ai/install | bash -s -- --version "$OPENCODE_VERSION"
+                run: curl -fsSL https://opencode.ai/v2/install | bash -s -- --version "$OPENCODE_VERSION"
 
             -   name: Sign in to OpenCode
                 env:
