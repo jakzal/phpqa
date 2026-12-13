@@ -37,23 +37,20 @@ From the PR #499 review (2026-12-13) and where each item is handled:
 
 ## In Progress
 
-### T-009 Update lode, verify, push
+## In Review
 
-Lode on this branch: `summary.md` (PHP 8.3/8.4/8.5/8.6, 8-way matrix, drop the stale `Dockerfile-light` mention), `docker/summary.md` (`PHP_VERSION` default 8.6, the 8.6 pcov resolution, mbstring stage + oniguruma deps, ZTS-default note), `ci-cd/summary.md` (matrix, newest-version tag examples), `practices.md` (guard shared-extension rebuilds with `extension_loaded`; check base-image feature drift per new PHP version — pecl, mbstring, ZTS are this cycle's examples).
+## Done
 
-Verify: full CI green (8 Build jobs + Verify); optional local `docker run --rm <tag> php /tools/toolbox test`. Push to PR #499.
+### T-005 Rebase onto master after the PIE migration merges
+
+Rebase `php8.6` onto master once the pie-migration PR merges. Master then contains the PIE downloader stage and floating `pie install pecl/pcov` installs with no pecl tool usage anywhere.
+
+Verify before moving on: `grep -ri pecl Dockerfile` matches only the `pecl/pcov` Packagist vendor name; `pie --version` runs in the builder stage.
 
 #### History
 
 - 2026-12-13T13:48 registered
-- 2026-12-13T20:12 → In Progress (agent)
-
-#### Notes
-
-- Pushed 7822fa8 / 3b17e8e / 18f8688 / cf164f3 to PR #499 (php8.6 -> master)
-- GitHub Actions had not registered the cf164f3 run within ~5 min of the push (1abae06 run was green); monitoring
-
-## In Review
+- 2026-12-13T15:30 → Done (agent) — rebased onto 1651448 (PIE master); grep -ri pecl matches only the pecl/pcov Packagist vendor (no pecl tool usage); pie --version wired in builder-base
 
 ### T-006 Add PHP 8.6 to the build matrix and tags
 
@@ -71,6 +68,7 @@ Acceptance: CI matrix renders 8 Build jobs; `make build` defaults to 8.6.
 - 2026-12-13T13:48 registered
 - 2026-12-13T20:12 → In Progress (agent) — owner approved plan: Dockerfile-only pcov pin, git switch php8.6
 - 2026-12-13T20:12 → In Review (agent) — committed 7822fa8; acceptance (8 Build jobs) pending final push
+- 2026-12-13T21:07 → Done (agent) — 8/8 Build jobs green (incl. debian+alpine 8.6) on c9ce85c, run 49158854676; Verify skipped pre-merge by design
 
 ### T-007 Resolve pcov on php:8.6 (dev-stability)
 
@@ -83,6 +81,7 @@ Acceptance: `php --re pcov` passes on all matrix versions.
 - 2026-12-13T13:48 registered
 - 2026-12-13T20:12 → In Progress (agent) — PIE docs confirm dev-<branch>#<sha> pinning; pcov develop php constraint is >=7.1.0 (no --force needed)
 - 2026-12-13T20:12 → In Review (agent) — committed; dev-develop pinned to 3795c08 in pcov-builder (Dockerfile-only); acceptance (php --re pcov on all matrix versions) pending CI
+- 2026-12-13T21:07 → Done (agent) — php --re pcov passed in all 8 builds on c9ce85c (run 49158854676); dev-develop#3795c08 pin works on php:8.6 both flavours; revert pin when pcov 1.0.13 tags
 
 ### T-008 Add the mbstring builder stage
 
@@ -95,17 +94,22 @@ Acceptance: `php -m | grep mbstring` inside images of all matrix versions; CI gr
 - 2026-12-13T13:48 registered
 - 2026-12-13T20:12 → In Progress (agent)
 - 2026-12-13T20:12 → In Review (agent) — committed; guarded mbstring-builder + oniguruma deps; acceptance (php -m | grep mbstring on all matrix versions) pending CI
+- 2026-12-13T21:07 → Done (agent) — php --re mbstring passed in all 8 builds on c9ce85c (run 49158854676); guarded stage built mbstring on 8.6, skipped on 8.3-8.5
 
-## Done
+### T-009 Update lode, verify, push
 
-### T-005 Rebase onto master after the PIE migration merges
+Lode on this branch: `summary.md` (PHP 8.3/8.4/8.5/8.6, 8-way matrix, drop the stale `Dockerfile-light` mention), `docker/summary.md` (`PHP_VERSION` default 8.6, the 8.6 pcov resolution, mbstring stage + oniguruma deps, ZTS-default note), `ci-cd/summary.md` (matrix, newest-version tag examples), `practices.md` (guard shared-extension rebuilds with `extension_loaded`; check base-image feature drift per new PHP version — pecl, mbstring, ZTS are this cycle's examples).
 
-Rebase `php8.6` onto master once the pie-migration PR merges. Master then contains the PIE downloader stage and floating `pie install pecl/pcov` installs with no pecl tool usage anywhere.
-
-Verify before moving on: `grep -ri pecl Dockerfile` matches only the `pecl/pcov` Packagist vendor name; `pie --version` runs in the builder stage.
+Verify: full CI green (8 Build jobs + Verify); optional local `docker run --rm <tag> php /tools/toolbox test`. Push to PR #499.
 
 #### History
 
 - 2026-12-13T13:48 registered
-- 2026-12-13T15:30 → Done (agent) — rebased onto 1651448 (PIE master); grep -ri pecl matches only the pecl/pcov Packagist vendor (no pecl tool usage); pie --version wired in builder-base
+- 2026-12-13T20:12 → In Progress (agent)
+- 2026-12-13T21:07 → Done (agent) — lode updated on branch (summary/docker/ci-cd/practices); pushed to PR #499 as c9ce85c after rebase onto master (7d2dabc + v1.127.0); 8/8 Build jobs green, run 49158854676; Verify post-merge
+
+#### Notes
+
+- Pushed 7822fa8 / 3b17e8e / 18f8688 / cf164f3 to PR #499 (php8.6 -> master)
+- cf164f3 got no check-suite (GitHub hiccup); rebased onto origin/master (7d2dabc + v1.127.0 release, conflict in README resolved keeping 1.127.0 numbering) and force-pushed as c9ce85c — run created 20:19Z, 8 Build jobs in progress
 
