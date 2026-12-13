@@ -86,8 +86,15 @@ RUN docker-php-ext-enable ast
 
 # Stage that installs the pcov extension via PIE
 FROM builder-base AS pcov-builder
+ARG PHP_VERSION
 RUN --mount=type=secret,id=composer.auth,target=/root/.composer/auth.json \
-    pie install --no-cache pecl/pcov
+    if [ "${PHP_VERSION}" = "8.6" ]; then \
+        # pcov 1.0.12 does not build on php:8.6; the fix (krakjoe/pcov#134) is only
+        # on develop until 1.0.13 tags - pin the exact commit for reproducible builds.
+        pie install --no-cache "pecl/pcov:dev-develop#3795c08561d69ca7f55f693492de59a65a6a182d"; \
+    else \
+        pie install --no-cache pecl/pcov; \
+    fi
 
 
 # Stage that builds bcmath
