@@ -15,7 +15,7 @@ Index of all lode files.
 - `ci-cd/summary.md` — GitHub Actions workflows, Docker tag scheme, release bookkeeping, secrets, diagnose workflow.
 
 ## plans/
-- (empty) — roadmaps and TODOs land here, e.g. follow-ups on `PLAN-light-image.md`.
+- Roadmaps, TODOs, and other plans stored as Kanban board files. See `plans.md` for format and tooling.
 
 ## tmp/
 - git-ignored session scraps and handover documents.
