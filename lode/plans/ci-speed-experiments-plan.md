@@ -22,16 +22,12 @@ Established facts:
 - The **owner opens the PRs** (one per experiment branch) to get CI builds; PR numbers are recorded in the cards.
 - One variable per experiment: experiment branches must not touch files outside their scope.
 - There is no docker in the dev env — CI is the acceptance gate for image changes.
-- Board is kept moving via warsztat-cli only (never hand-edit the markdown).
-- Experiments are independent; PERF-003's implementation may proceed while PERF-002 measures,
-  but measurements must use the same inputs (same `TOOLBOX_VERSION` commit) to be comparable.
+- Experiments are independent; PERF-003's implementation may proceed while PERF-002 measures, but measurements must use the same inputs (same `TOOLBOX_VERSION` commit) to be comparable.
 
-### Measurement protocol (shared by all measurement work)
+### Measurement protocol
 
-- Numbers to pull per run: total workflow duration, per-job durations, and the arm64 segment
-  (job wall time; the emulated stages are the bulk of it).
-- Cold = fresh GHA cache (after a toolbox bump or `cache-from` miss); warm = second run / daily-cron-like.
-  To get a warm number, re-run the workflow without changing the commit.
+- Numbers to pull per run: total workflow duration, per-job durations, and the arm64 segment (job wall time; the emulated stages are the bulk of it).
+- Cold = fresh GHA cache (after a toolbox bump or `cache-from` miss); warm = second run / daily-cron-like. To get a warm number, re-run the workflow without changing the commit.
 - Every result table states: run date, commit, cache state (cold/warm), and trigger (PR / master / cron).
 
 ### Board-level risks
@@ -54,17 +50,16 @@ Established facts:
 
 ### PERF-001 Record the CI baseline
 
-Baseline numbers from recent `Build` runs on master, recorded on this card — they are the
-reference point every experiment is judged against.
+Baseline numbers from recent `Build` runs on master, recorded on this card — they are the reference point every experiment is judged against.
 
 #### Results
 
-##### Cold runs
+**Cold runs**
 
 | Run | Commit | Trigger | Total | Heaviest job | arm64 segment |
 |-----|--------|---------|-------|--------------|---------------|
 
-##### Warm runs
+**Warm runs**
 
 | Run | Commit | Trigger | Total | Heaviest job | arm64 segment |
 |-----|--------|---------|-------|--------------|---------------|
@@ -75,7 +70,7 @@ reference point every experiment is judged against.
 
 #### History
 
-- 2026-12-13T17:14 registered
+- 2026-12-13T17:16 registered
 
 ### PERF-002 Experiment B — BUILDPLATFORM tools-installer stage (Dockerfile-only)
 
@@ -83,27 +78,19 @@ Branch: `experiment/buildplatform-installer` (from `ci-speed-experiments`). PR o
 
 #### Hypothesis
 
-Installing the tools once on the build platform and copying `/tools` into both arch images removes
-the heaviest QEMU work (tool install + tool test under emulation) with a small Dockerfile-only change.
+Installing the tools once on the build platform and copying `/tools` into both arch images removes the heaviest QEMU work (tool install + tool test under emulation) with a small Dockerfile-only change.
 
 #### Changes
 
-- New stage `tools-installer`: `FROM --platform=${BUILDPLATFORM} php-base-debian` (inherits git/unzip/gpg tool deps).
-  Replicate the composer/toolbox/phpqa.ini setup from `php-configured` (composer PHAR, toolbox PHAR,
-  `phar.readonly=0`, `memory_limit=-1`, env: `TOOLBOX_TARGET_DIR`, `COMPOSER_HOME`, `PATH`,
-  `TOOLBOX_EXCLUDED_TAGS`, `TOOLBOX_VERSION`), then `RUN --mount=type=secret... --mount=type=cache... php toolbox install`
-  + `chmod 644 ${COMPOSER_HOME}/config.json`.
-- Keep `php toolbox --version` validation; drop `php toolbox test` from the build (per-arch coverage
-  stays in CI Test + Verify).
-- Per-arch chain: `php-configured` keeps extensions, ini files, env, composer/toolbox binaries;
-  delete the `toolbox-installer` stage.
+- New stage `tools-installer`: `FROM --platform=${BUILDPLATFORM} php-base-debian` (inherits git/unzip/gpg tool deps). Replicate the composer/toolbox/phpqa.ini setup from `php-configured` (composer PHAR, toolbox PHAR, `phar.readonly=0`, `memory_limit=-1`, env: `TOOLBOX_TARGET_DIR`, `COMPOSER_HOME`, `PATH`, `TOOLBOX_EXCLUDED_TAGS`, `TOOLBOX_VERSION`), then `RUN --mount=type=secret... --mount=type=cache... php toolbox install` + `chmod 644 ${COMPOSER_HOME}/config.json`.
+- Keep `php toolbox --version` validation; drop `php toolbox test` from the build (per-arch coverage stays in CI Test + Verify).
+- Per-arch chain: `php-configured` keeps extensions, ini files, env, composer/toolbox binaries; delete the `toolbox-installer` stage.
 - `final`: `COPY --link --from=tools-installer ${TOOLBOX_TARGET_DIR} .`
 
 #### Watch-outs
 
 - Check whether `INSTALLATION_DATE` is actually consumed; preserve existing behavior.
-- `php toolbox test` no longer runs inside the build — do not remove the CI Test (amd64) and Verify
-  (arm64) steps that replace it.
+- `php toolbox test` no longer runs inside the build — do not remove the CI Test (amd64) and Verify (arm64) steps that replace it.
 - The installer stage hardcodes the debian base regardless of `FLAVOUR` (PHAR output is flavour-agnostic).
 
 #### Acceptance
@@ -118,7 +105,7 @@ the heaviest QEMU work (tool install + tool test under emulation) with a small D
 
 #### History
 
-- 2026-12-13T17:14 registered
+- 2026-12-13T17:16 registered
 
 ### PERF-003 Experiment A — native per-arch builds (workflow-only)
 
@@ -126,8 +113,7 @@ Branch: `experiment/native-arm-runners` (from `ci-speed-experiments`). PR opened
 
 #### Hypothesis
 
-Building each arch natively on GitHub's free arm64 runners (public repo) removes QEMU entirely and
-gives arm64 pre-push test coverage — without touching the Dockerfile.
+Building each arch natively on GitHub's free arm64 runners (public repo) removes QEMU entirely and gives arm64 pre-push test coverage — without touching the Dockerfile.
 
 #### Job graph (target)
 
@@ -143,18 +129,13 @@ flowchart LR
 
 #### Changes
 
-- Matrix & runners: `platform: [linux/amd64, linux/arm64]` added → 12 jobs;
-  `runs-on: ${{ matrix.platform == 'linux/arm64' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}`.
-- Build: remove `setup-qemu`; single build step with `platforms: ${{ matrix.platform }}`, `load: true`,
-  same build-args/secrets/labels; cache scope suffixed with platform.
+- Matrix & runners: `platform: [linux/amd64, linux/arm64]` added → 12 jobs; `runs-on: ${{ matrix.platform == 'linux/arm64' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}`.
+- Build: remove `setup-qemu`; single build step with `platforms: ${{ matrix.platform }}`, `load: true`, same build-args/secrets/labels; cache scope suffixed with platform.
 - Test: runs in-job, natively, for the job's own arch (both arches get pre-push coverage).
-- Push: per-arch by digest (`push-by-digest: true`, no tags, `name=jakzal/phpqa`), digest exported as
-  a job output keyed by platform; login step stays conditioned on the push output.
-- Manifest job (needs: build; matrix flavour×php): recomputes the tag list (reuse the version-step
-  script), joins both digests with `docker buildx imagetools create` + all tags.
+- Push: per-arch by digest (`push-by-digest: true`, no tags, `name=jakzal/phpqa`), digest exported as a job output keyed by platform; login step stays conditioned on the push output.
+- Manifest job (needs: build; matrix flavour×php): recomputes the tag list (reuse the version-step script), joins both digests with `docker buildx imagetools create` + all tags.
 - Verify: drop QEMU; arm64 verify runs natively on an arm runner.
-- PR-arm64 flag: workflow input (or env) to skip the arm64 legs on `pull_request` — PR feedback is
-  measured both ways.
+- PR-arm64 flag: workflow input (or env) to skip the arm64 legs on `pull_request` — PR feedback is measured both ways.
 
 #### Acceptance
 
@@ -168,7 +149,7 @@ flowchart LR
 
 #### History
 
-- 2026-12-13T17:14 registered
+- 2026-12-13T17:16 registered
 
 ### PERF-004 Compare, decide, land the winner
 
@@ -183,18 +164,16 @@ flowchart LR
 
 #### Decision
 
-(expected: A ≥ B, since native arm64 makes per-arch install cheap and A subsumes B;
-B stays as fallback if fork PRs lack arm runners. Loser PR gets closed, branch parked.)
+(expected: A ≥ B, since native arm64 makes per-arch install cheap and A subsumes B; B stays as fallback if fork PRs lack arm runners. Loser PR gets closed, branch parked.)
 
 #### Follow-ups
 
-- Only if A wins and native arm64 install still hurts: layer B's shared installer across arch jobs
-  via cross-job artifact exchange (GH artifact + build-context tarball).
+- Only if A wins and native arm64 install still hurts: layer B's shared installer across arch jobs via cross-job artifact exchange (GH artifact + build-context tarball).
 - If B ships standalone, fold the QEMU-removal follow-ups here.
 
 #### History
 
-- 2026-12-13T17:14 registered
+- 2026-12-13T17:16 registered
 
 ### PERF-005 Update the lode to the new CI shape
 
@@ -202,9 +181,7 @@ B stays as fallback if fork PRs lack arm runners. Loser PR gets closed, branch p
 
 - `lode/ci-cd/summary.md` — workflows shape, matrix, manifest join, verify (both experiments' outcomes).
 - `lode/docker/summary.md` — only if B ships: BUILDPLATFORM installer invariant.
-- `lode/practices.md` — QEMU-free multi-arch pattern, per-arch cache scopes; if B ships:
-  toolbox tools must never ship arch-specific binaries, plus the composer platform-check caveat
-  (installer runs build-platform PHP; same version/ext set ⇒ equivalent).
+- `lode/practices.md` — QEMU-free multi-arch pattern, per-arch cache scopes; if B ships: toolbox tools must never ship arch-specific binaries, plus the composer platform-check caveat (installer runs build-platform PHP; same version/ext set ⇒ equivalent).
 
 All current-state wording, no changelog.
 
@@ -214,10 +191,11 @@ All current-state wording, no changelog.
 
 #### History
 
-- 2026-12-13T17:14 registered
+- 2026-12-13T17:16 registered
 
 ## In Progress
 
 ## In Review
 
 ## Done
+
