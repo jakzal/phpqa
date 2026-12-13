@@ -94,20 +94,21 @@ Usage: `warsztat-cli <command> [args...]`
 
 Run `warsztat-cli <command> --help` for command details.
 
-The plans directory is given per command with `--plans DIR`, or globally via the `WARSZTAT_PLANS` environment variable (no cwd default).
+The plan file is given per command as a full path — the file is the
+address.
 
 ### Create board
 
-Creates a new plan file in the plans directory.
+Creates a new plan file. The parent directory must already exist.
 
 ```
-warsztat-cli create-board <plan> [--title TITLE ] [--column NAME ... | --from-plan STEM] [-m BODY | --body-file FILE] [--plans DIR]
+warsztat-cli create-board <plan-file> [--title TITLE ] [--column NAME ... | --from-plan PATH] [-m BODY | --body-file FILE]
 ```
 
 Example:
 
 ```
-warsztat-cli create-board foo-plan --column Context --column Backlog --column "In Progress" --column Done
+warsztat-cli create-board docs/plans/foo-plan.md --column Context --column Backlog --column "In Progress" --column Done
 ```
 
 ### Add card
@@ -115,14 +116,14 @@ warsztat-cli create-board foo-plan --column Context --column Backlog --column "I
 Add a task or info card.
 
 ```
-warsztat-cli add-card <plan> "<Title>" <column> [--info] [--top | --before <card> | --after <card> | --bottom] [-m BODY | --body-file FILE] [--prefix P] [--dry-run] [--plans DIR]
+warsztat-cli add-card <plan-file> "<Title>" <column> [--info] [--top | --before <card> | --after <card> | --bottom] [-m BODY | --body-file FILE] [--prefix P] [--dry-run]
 ```
 
 Example:
 
 ```
-warsztat-cli add-card foo-plan "Create registration form" Backlog
-warsztat-cli add-card foo-plan "Practices" Context --info
+warsztat-cli add-card docs/plans/foo-plan.md "Create registration form" Backlog
+warsztat-cli add-card docs/plans/foo-plan.md "Practices" Context --info
 ```
 
 ### Move card
@@ -130,13 +131,13 @@ warsztat-cli add-card foo-plan "Practices" Context --info
 Move a card to a column or reorder it within its column.
 
 ```
-warsztat-cli move-card <plan> <card> <column> [--top | --before <card> | --after <card> | --bottom] [--to-plan STEM] [--actor NAME] [--note NOTE] [--dry-run] [--plans DIR]
+warsztat-cli move-card <plan-file> <card> <column> [--top | --before <card> | --after <card> | --bottom] [--to-plan PATH] [--actor NAME] [--note NOTE] [--dry-run]
 ```
 
 Example:
 
 ```
-warsztat-cli move-card foo-plan "T-001" "In Progress" --note "plan approved by Human"
+warsztat-cli move-card docs/plans/foo-plan.md "T-001" "In Progress" --note "plan approved by Human"
 ```
 
 ### Remove card
@@ -144,13 +145,13 @@ warsztat-cli move-card foo-plan "T-001" "In Progress" --note "plan approved by H
 Delete one card. This is a pure delete: the whole block (heading, body, and a task card's `#### History` section) is cut and the surrounding bytes joined verbatim. There is no tombstone, history bullet, or undo — the column stays intact even when it becomes empty, and adding the card back gives a task card a new id. `--dry-run` prints the would-be cut as `-` lines and writes nothing.
 
 ```
-warsztat-cli remove-card <plan> <card> [--dry-run] [--plans DIR]
+warsztat-cli remove-card <plan-file> <card> [--dry-run]
 ```
 
 Example:
 
 ```
-warsztat-cli remove-card foo-plan "T-001"
+warsztat-cli remove-card docs/plans/foo-plan.md "T-001"
 ```
 
 ### Update card
@@ -158,7 +159,7 @@ warsztat-cli remove-card foo-plan "T-001"
 Update a card's title and/or its above-headers content.
 
 ```
-warsztat-cli update-card <plan> <card> [--title TITLE] [-m BODY | --body-file FILE] [--append | --prepend | --replace-match NEEDLE] [--dry-run] [--plans DIR]
+warsztat-cli update-card <plan-file> <card> [--title TITLE] [-m BODY | --body-file FILE] [--append | --prepend | --replace-match NEEDLE] [--dry-run]
 ```
 
 The `-m`/`--body-file` payload is applied to the above-headers region under one mode (mutually exclusive; default is whole-region replace):
@@ -173,8 +174,8 @@ Replace and `--replace-match` are idempotent; `--append`/`--prepend` are not (ea
 Example:
 
 ```
-warsztat-cli update-card foo-plan "T-001" -m "Card introduction"
-warsztat-cli update-card foo-plan "T-001" -m "extra context" --prepend
+warsztat-cli update-card docs/plans/foo-plan.md "T-001" -m "Card introduction"
+warsztat-cli update-card docs/plans/foo-plan.md "T-001" -m "extra context" --prepend
 ```
 
 ### Update card section
@@ -182,7 +183,7 @@ warsztat-cli update-card foo-plan "T-001" -m "extra context" --prepend
 Create-or-replace one section of card body; `--title` renames it.
 
 ```
-warsztat-cli update-card-section <plan> <card> <section> [--title TITLE] [-m BODY | --body-file FILE] [--append | --prepend | --replace-match NEEDLE] [--dry-run] [--plans DIR]
+warsztat-cli update-card-section <plan-file> <card> <section> [--title TITLE] [-m BODY | --body-file FILE] [--append | --prepend | --replace-match NEEDLE] [--dry-run]
 ```
 
 The `-m`/`--body-file` payload is applied to that section under one mode (mutually exclusive; default is whole-region replace). `--append`/`--prepend`/`--replace-match` apply to an existing section only; creating a section uses the default replace mode.
@@ -190,9 +191,9 @@ The `-m`/`--body-file` payload is applied to that section under one mode (mutual
 Example:
 
 ```
-warsztat-cli update-card-section foo-plan "T-001" "Acceptance Criteria" --title "Test List" -m "Test lists..."
-warsztat-cli update-card-section foo-plan "T-001" Notes -m "- PR: #12" --append
-warsztat-cli update-card-section foo-plan "T-001" Notes --replace-match "old text" -m "new text"
+warsztat-cli update-card-section docs/plans/foo-plan.md "T-001" "Acceptance Criteria" --title "Test List" -m "Test lists..."
+warsztat-cli update-card-section docs/plans/foo-plan.md "T-001" Notes -m "- PR: #12" --append
+warsztat-cli update-card-section docs/plans/foo-plan.md "T-001" Notes --replace-match "old text" -m "new text"
 ```
 
 ### Get card
@@ -200,13 +201,13 @@ warsztat-cli update-card-section foo-plan "T-001" Notes --replace-match "old tex
 Prints one card verbatim. Use it to get card's content.
 
 ```
-warsztat-cli get-card <plan> <card> [--plans DIR]
+warsztat-cli get-card <plan-file> <card>
 ```
 
 Example:
 
 ```
-warsztat-cli get-card foo-plan "T-001"
+warsztat-cli get-card docs/plans/foo-plan.md "T-001"
 ```
 
 ### Get card section
@@ -214,27 +215,29 @@ warsztat-cli get-card foo-plan "T-001"
 Prints one `####` section body (no heading line) — the read-side counterpart of `update-card-section`; the output fed back as `-m` reproduces the section exactly.
 
 ```
-warsztat-cli get-card-section <plan> <card> <section> [--plans DIR]
+warsztat-cli get-card-section <plan-file> <card> <section>
 ```
 
 Example:
 
 ```
-warsztat-cli get-card-section foo-plan "T-001" "Plan"
+warsztat-cli get-card-section docs/plans/foo-plan.md "T-001" "Plan"
 ```
 
 ### List cards
 
 Lists cards one line per card (id, title, column), optionally filtered.
+A plan file lists one board; a directory lists every `*.md` plan in it
+with stem-prefixed lines.
 
 ```
-warsztat-cli list-cards [plan] [--column C] [--plans DIR]
+warsztat-cli list-cards <plan-file|directory> [--column C]
 ```
 
 Example:
 
 ```
-warsztat-cli list-cards foo-plan --column "In Progress"
+warsztat-cli list-cards docs/plans/foo-plan.md --column "In Progress"
 ```
 
 ### List card sections
@@ -242,12 +245,12 @@ warsztat-cli list-cards foo-plan --column "In Progress"
 Lists a card's `####` section titles, one per line, in document order.
 
 ```
-warsztat-cli list-card-sections <plan> <card> [--plans DIR]
+warsztat-cli list-card-sections <plan-file> <card>
 ```
 
 Example:
 
 ```
-warsztat-cli list-card-sections foo-plan "T-001"
+warsztat-cli list-card-sections docs/plans/foo-plan.md "T-001"
 ```
 
