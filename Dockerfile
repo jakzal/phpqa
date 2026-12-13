@@ -3,6 +3,8 @@
 ARG PHP_VERSION=8.5
 ARG TOOLBOX_EXCLUDED_TAGS="exclude-php:${PHP_VERSION}"
 ARG TOOLBOX_VERSION="1.114.0"
+ARG PIE_VERSION="1.6.4"
+ARG PIE_SHA256="16e87b4e3870dc3045690afaf0b6833dab4af23b418cebd121aedb96ffe1946d"
 ARG FLAVOUR="alpine"
 
 
@@ -49,6 +51,8 @@ RUN --mount=type=cache,target=/var/cache/apk,sharing=locked,id=apk-${TARGETARCH}
 # PHP with dependencies needed for building the tools
 FROM builder-base-${FLAVOUR} as builder-base
 RUN docker-php-source extract
+COPY --link --from=pie-downloader --chmod=755 /pie.phar /usr/local/bin/pie
+RUN pie --version
 
 
 # Stage containing the AST extension source
@@ -71,9 +75,10 @@ RUN phpize  \
 RUN docker-php-ext-enable ast
 
 
-# Stage that builds the pcov extension from PECL
+# Stage that installs the pcov extension via PIE
 FROM builder-base AS pcov-builder
-RUN pecl install pcov && docker-php-ext-enable pcov
+RUN --mount=type=secret,id=composer.auth,target=/root/.composer/auth.json \
+    pie install --no-cache pecl/pcov
 
 
 # Stage that builds bcmath
@@ -142,6 +147,15 @@ FROM --platform=${BUILDPLATFORM} alpine AS toolbox-downloader
 WORKDIR /
 ARG TOOLBOX_VERSION
 RUN wget https://github.com/jakzal/toolbox/releases/download/v${TOOLBOX_VERSION}/toolbox.phar
+
+
+# Stage containing the downloaded PIE PHAR
+FROM --platform=${BUILDPLATFORM} alpine AS pie-downloader
+WORKDIR /
+ARG PIE_VERSION
+ARG PIE_SHA256
+RUN wget -O pie.phar "https://github.com/php/pie/releases/download/${PIE_VERSION}/pie.phar" \
+    && echo "${PIE_SHA256}  pie.phar" | sha256sum -c -
 
 
 # PHP with all extensions needed, correctly configured
