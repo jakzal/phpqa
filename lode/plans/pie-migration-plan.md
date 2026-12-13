@@ -15,7 +15,7 @@ Makes PIE (https://github.com/php/pie) the single installer for third-party PHP 
 ### Conventions & invariants
 
 - Branch `pie-migration` off **master**. This PR must not touch the `php:` matrix or add 8.6.
-- Pin external tool versions (repo convention, cf. `TOOLBOX_VERSION`): `ARG PIE_VERSION` pinned to an exact php/pie release; fetch `pie.phar` from that release in a downloader stage; verify the release checksum if one is published. Pin the pcov version in the install command too (e.g. `pie install pecl/pcov:1.0.12`).
+- Pin external tool versions (repo convention, cf. `TOOLBOX_VERSION`): `ARG PIE_VERSION` pinned to an exact php/pie release; fetch `pie.phar` from that release in a downloader stage; verify the release checksum if one is published. Extension install commands stay version-unpinned: stable extensions float on the latest compatible stable (owner decision 2026-12-13), consistent with how OS packages and the ast source float. Pins are reserved for the PIE PHAR itself (ARG PIE_VERSION + asset sha256), dev-branch installs (commit-locked, e.g. the 8.6 pcov develop pin), or temporary rollback of a known-bad release.
 - Must hold for debian + alpine × amd64 + arm64 (6 Build jobs on master); keep buildkit cache mounts and the `--platform=${BUILDPLATFORM}` downloader pattern.
 - Build-time network (Packagist/GitHub) goes through the buildx secret pattern already used for `composer.auth`/`phive.auth` (see build.yml).
 - Never reintroduce pecl/pear. `php --re pcov` in the `all-extensions` stage must keep passing.
@@ -35,34 +35,6 @@ May warrant its own plan board once this one is Done.
 
 ## Backlog
 
-### T-001 Create the pie-migration branch
-
-Branch off **master**. Scope check: no matrix changes, no 8.6.
-
-#### History
-
-- 2026-12-13T13:42 registered
-
-### T-002 Add pinned PIE downloader stage
-
-Add `ARG PIE_VERSION="<latest release from https://github.com/php/pie/releases>"` next to `TOOLBOX_VERSION`. Create a `pie-downloader` stage mirroring `toolbox-downloader` (alpine, `--platform=${BUILDPLATFORM}`) fetching `pie.phar` from that exact release; verify checksum if published. Make the PHAR available in `builder-base`.
-
-Acceptance: builder stage runs `pie --version`, both flavours.
-
-#### History
-
-- 2026-12-13T13:42 registered
-
-### T-003 Replace pecl with PIE for pcov
-
-Replace `RUN pecl install pcov && docker-php-ext-enable pcov` with a pinned PIE install (e.g. `pie install pecl/pcov:1.0.12`; confirm exact syntax against `pie install --help` and the PIE docs, including how enabling is handled). Applies to ALL PHP versions in the Dockerfile.
-
-Acceptance: `php --re pcov` passes and all 6 Build jobs are green.
-
-#### History
-
-- 2026-12-13T13:42 registered
-
 ### T-004 Update lode, verify, open PR
 
 `lode/docker/summary.md`: PIE stage + `PIE_VERSION` arg + pinned pcov install. `lode/practices.md`: third-party extension installs go through PIE; no pecl anywhere; PIE requires PHP ≥ 8.1 (note for future version support decisions).
@@ -79,5 +51,38 @@ Open PR referencing docker-library/php#1654 and the PIE docs, and noting that PR
 
 ## In Review
 
+### T-002 Add pinned PIE downloader stage
+
+Add `ARG PIE_VERSION="<latest release from https://github.com/php/pie/releases>"` next to `TOOLBOX_VERSION`. Create a `pie-downloader` stage mirroring `toolbox-downloader` (alpine, `--platform=${BUILDPLATFORM}`) fetching `pie.phar` from that exact release; verify checksum if published. Make the PHAR available in `builder-base`.
+
+Acceptance: builder stage runs `pie --version`, both flavours.
+
+#### History
+
+- 2026-12-13T13:42 registered
+- 2026-12-13T13:56 → In Progress (agent) — PIE 1.6.4; ARG PIE_VERSION + asset sha256 (digest independently verified against the release)
+- 2026-12-13T13:57 → In Review (agent) — code done; no docker in dev env — acceptance (pie --version, both flavours) pending CI
+
+### T-003 Replace pecl with PIE for pcov
+
+Replace `RUN pecl install pcov && docker-php-ext-enable pcov` with a pinned PIE install (e.g. `pie install pecl/pcov:1.0.12`; confirm exact syntax against `pie install --help` and the PIE docs, including how enabling is handled). Applies to ALL PHP versions in the Dockerfile.
+
+Acceptance: `php --re pcov` passes and all 6 Build jobs are green.
+
+#### History
+
+- 2026-12-13T13:42 registered
+- 2026-12-13T13:56 → In Progress (agent) — owner decision: stable extensions float on latest compatible stable; no PCOV_VERSION pin
+- 2026-12-13T13:57 → In Review (agent) — code done, pcov floats latest compatible stable; acceptance (php --re pcov + 6 Build jobs) pending CI
+
 ## Done
+
+### T-001 Create the pie-migration branch
+
+Branch off **master**. Scope check: no matrix changes, no 8.6.
+
+#### History
+
+- 2026-12-13T13:42 registered
+- 2026-12-13T13:56 → Done (agent) — branched pie-migration off master; scope check passed (no matrix changes, no 8.6)
 
