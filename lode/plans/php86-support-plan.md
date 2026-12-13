@@ -35,25 +35,7 @@ From the PR #499 review (2026-12-13) and where each item is handled:
 
 ## Backlog
 
-### T-007 Resolve pcov on php:8.6 (dev-stability)
-
-On php:8.6, stable pcov 1.0.12 cannot compile. Prefer a PIE dev-version pin (`pecl/pcov:dev-develop` locked to krakjoe/pcov commit `3795c08561d69ca7f55f693492de59a65a6a182d`, which contains the 8.6 build fix krakjoe/pcov#134) if PIE pins dev versions reproducibly (check `pie install --help` + https://php.github.io/pie/). Otherwise: an 8.6-only pinned-source fallback — downloader stage cloning krakjoe/pcov at that commit, phpize build mirroring `ast-builder` — while 8.3–8.5 keep the PIE stable install. Revisit when upstream tags 1.0.13.
-
-Acceptance: `php --re pcov` passes on all matrix versions.
-
-#### History
-
-- 2026-12-13T13:48 registered
-
-### T-008 Add the mbstring builder stage
-
-`php:8.6` no longer compiles mbstring in (it was upstream a PECL prerequisite). Add `libonig-dev` to `DEBIAN_LIB_DEPS` and `oniguruma-dev` to `ALPINE_LIB_DEPS`. New builder stage guarded with `php -r 'exit(extension_loaded("mbstring") ? 0 : 1);' || docker-php-ext-install mbstring` so 8.3–8.5 (mbstring compiled in upstream) skip it — avoids double-loading the module. Add the two `COPY --link --from` lines in `all-extensions` and `RUN php --re mbstring`.
-
-Acceptance: `php -m | grep mbstring` inside images of all matrix versions; CI green.
-
-#### History
-
-- 2026-12-13T13:48 registered
+## In Progress
 
 ### T-009 Update lode, verify, push
 
@@ -64,8 +46,9 @@ Verify: full CI green (8 Build jobs + Verify); optional local `docker run --rm <
 #### History
 
 - 2026-12-13T13:48 registered
+- 2026-12-13T20:12 → In Progress (agent)
 
-## In Progress
+## In Review
 
 ### T-006 Add PHP 8.6 to the build matrix and tags
 
@@ -82,8 +65,31 @@ Acceptance: CI matrix renders 8 Build jobs; `make build` defaults to 8.6.
 
 - 2026-12-13T13:48 registered
 - 2026-12-13T20:12 → In Progress (agent) — owner approved plan: Dockerfile-only pcov pin, git switch php8.6
+- 2026-12-13T20:12 → In Review (agent) — committed 7822fa8; acceptance (8 Build jobs) pending final push
 
-## In Review
+### T-007 Resolve pcov on php:8.6 (dev-stability)
+
+On php:8.6, stable pcov 1.0.12 cannot compile. Prefer a PIE dev-version pin (`pecl/pcov:dev-develop` locked to krakjoe/pcov commit `3795c08561d69ca7f55f693492de59a65a6a182d`, which contains the 8.6 build fix krakjoe/pcov#134) if PIE pins dev versions reproducibly (check `pie install --help` + https://php.github.io/pie/). Otherwise: an 8.6-only pinned-source fallback — downloader stage cloning krakjoe/pcov at that commit, phpize build mirroring `ast-builder` — while 8.3–8.5 keep the PIE stable install. Revisit when upstream tags 1.0.13.
+
+Acceptance: `php --re pcov` passes on all matrix versions.
+
+#### History
+
+- 2026-12-13T13:48 registered
+- 2026-12-13T20:12 → In Progress (agent) — PIE docs confirm dev-<branch>#<sha> pinning; pcov develop php constraint is >=7.1.0 (no --force needed)
+- 2026-12-13T20:12 → In Review (agent) — committed; dev-develop pinned to 3795c08 in pcov-builder (Dockerfile-only); acceptance (php --re pcov on all matrix versions) pending CI
+
+### T-008 Add the mbstring builder stage
+
+`php:8.6` no longer compiles mbstring in (it was upstream a PECL prerequisite). Add `libonig-dev` to `DEBIAN_LIB_DEPS` and `oniguruma-dev` to `ALPINE_LIB_DEPS`. New builder stage guarded with `php -r 'exit(extension_loaded("mbstring") ? 0 : 1);' || docker-php-ext-install mbstring` so 8.3–8.5 (mbstring compiled in upstream) skip it — avoids double-loading the module. Add the two `COPY --link --from` lines in `all-extensions` and `RUN php --re mbstring`.
+
+Acceptance: `php -m | grep mbstring` inside images of all matrix versions; CI green.
+
+#### History
+
+- 2026-12-13T13:48 registered
+- 2026-12-13T20:12 → In Progress (agent)
+- 2026-12-13T20:12 → In Review (agent) — committed; guarded mbstring-builder + oniguruma deps; acceptance (php -m | grep mbstring on all matrix versions) pending CI
 
 ## Done
 
