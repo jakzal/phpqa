@@ -29,7 +29,7 @@ flowchart TD
 
 - The current version number is embedded in the README tags table; `make readme-release` extracts it.
 - `make next-patch-release` bumps the patch digit; `make release` rewrites README, commits, tags, pushes, creates the GH release (`hub release create`, "🤖 Automagically created release.").
-- `make auto-release` gates the release on the last `Build` conclusion being `success`.
+- `make auto-release` gates the release on the newest `Build` run on `branch=master` having `conclusion: success`. It checks nothing else: no sha/tag correlation, and an in-progress build (null conclusion) counts as not-success. The API check authenticates with `GITHUB_TOKEN` when set (`${GITHUB_TOKEN:+…}` header, 5000 req/hr; unauthenticated fallback locally), prints `Newest Build run on master concluded: …`, and aborts loudly on API errors (`curl --fail-with-body` + `set -e`). Rationale: the previous unauthenticated, silent pipeline intermittently got error responses from shared runner IPs and skipped releases with make's opaque exit code 2.
 
 ### Version-detection contract (README ⇄ Makefile)
 

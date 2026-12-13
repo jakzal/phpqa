@@ -57,10 +57,12 @@ release:
 .PHONY: release
 
 auto-release:
-	@curl -s 'https://api.github.com/repos/jakzal/phpqa/actions/runs?branch=master' | \
-	    jq '[.workflow_runs[] | select(.name == "Build") | {id, name, conclusion, html_url, created_at, updated_at} ] | first' | \
-	    jq -r '.conclusion' | \
-	    grep -q success && \
+	@set -e ; \
+	LAST_BUILD=$$(curl --fail-with-body -sS $${GITHUB_TOKEN:+-H "Authorization: Bearer $$GITHUB_TOKEN"} \
+	    'https://api.github.com/repos/jakzal/phpqa/actions/runs?branch=master' | \
+	    jq -r '[.workflow_runs[] | select(.name == "Build")][0] | .conclusion // "none-found"') ; \
+	echo "Newest Build run on master concluded: $$LAST_BUILD" ; \
+	[ "$$LAST_BUILD" = "success" ] && \
 	    ( \
 	        echo "The last build has succeeded. Making the release." && \
 	        $(MAKE) release \
