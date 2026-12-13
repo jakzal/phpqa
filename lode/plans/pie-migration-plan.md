@@ -33,11 +33,26 @@ Rebase `php8.6` onto master-with-PIE. Remaining 8.6-specific work:
 
 May warrant its own plan board once this one is Done.
 
+### Follow-up: xdebug cookbook pecl → PIE
+
+- `docs/cookbook/xdebug.md` teaches users `pecl install xdebug` (3 recipes). Deprecated everywhere, broken for 8.6-based images. xdebug is PIE-supported (`xdebug/xdebug`). Open decision: snippets fetch pie.phar themselves vs ship pie.phar in the final image (e.g. /tools/pie). Not a #501 merge blocker.
+
 ## Backlog
 
 ## In Progress
 
 ## In Review
+
+## Done
+
+### T-001 Create the pie-migration branch
+
+Branch off **master**. Scope check: no matrix changes, no 8.6.
+
+#### History
+
+- 2026-12-13T13:42 registered
+- 2026-12-13T13:56 → Done (agent) — branched pie-migration off master; scope check passed (no matrix changes, no 8.6)
 
 ### T-002 Add pinned PIE downloader stage
 
@@ -50,6 +65,7 @@ Acceptance: builder stage runs `pie --version`, both flavours.
 - 2026-12-13T13:42 registered
 - 2026-12-13T13:56 → In Progress (agent) — PIE 1.6.4; ARG PIE_VERSION + asset sha256 (digest independently verified against the release)
 - 2026-12-13T13:57 → In Review (agent) — code done; no docker in dev env — acceptance (pie --version, both flavours) pending CI
+- 2026-12-13T15:19 → Done (agent) — 6/6 Build jobs green on 821ecb0 (pie --version in builder-base, both flavours); Verify skipped pre-merge by design
 
 ### T-003 Replace pecl with PIE for pcov
 
@@ -62,6 +78,7 @@ Acceptance: `php --re pcov` passes and all 6 Build jobs are green.
 - 2026-12-13T13:42 registered
 - 2026-12-13T13:56 → In Progress (agent) — owner decision: stable extensions float on latest compatible stable; no PCOV_VERSION pin
 - 2026-12-13T13:57 → In Review (agent) — code done, pcov floats latest compatible stable; acceptance (php --re pcov + 6 Build jobs) pending CI
+- 2026-12-13T15:19 → Done (agent) — 6/6 Build jobs green on 821ecb0; php --re pcov gate passed in every build; Verify runs post-merge
 
 ### T-004 Update lode, verify, open PR
 
@@ -75,19 +92,9 @@ Open PR referencing docker-library/php#1654 and the PIE docs, and noting that PR
 
 - 2026-12-13T13:42 registered
 - 2026-12-13T14:34 → In Review (agent) — PR open + lode updated; awaiting CI on 248845f — 6 Build jobs in progress (Verify only runs post-merge)
+- 2026-12-13T15:19 → Done (agent) — PR #501 open; lode updated + audited (drift fixed); 6/6 Build jobs green on 821ecb0; Verify post-merge
 
 #### Notes
 
 - PR: #501 (opened by owner; head 248845f)
-
-## Done
-
-### T-001 Create the pie-migration branch
-
-Branch off **master**. Scope check: no matrix changes, no 8.6.
-
-#### History
-
-- 2026-12-13T13:42 registered
-- 2026-12-13T13:56 → Done (agent) — branched pie-migration off master; scope check passed (no matrix changes, no 8.6)
 
