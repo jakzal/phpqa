@@ -29,7 +29,7 @@ Rebase `php8.6` onto master-with-PIE. Remaining 8.6-specific work:
 
 1. pcov on 8.6 — prefer a PIE dev-version pin (`pecl/pcov:dev-develop` locked to commit `3795c08…`) if PIE pins dev versions reproducibly; otherwise an 8.6-only pinned-source build fallback (krakjoe/pcov develop), revisited when upstream tags 1.0.13.
 2. mbstring builder stage (8.6 no longer ships it): `libonig-dev` / `oniguruma-dev` in lib deps, stage guarded with `php -r 'exit(extension_loaded("mbstring") ? 0 : 1);' || docker-php-ext-install mbstring` (8.3–8.5 skip — mbstring is compiled in upstream there), plus the two `COPY --link --from` lines and `php --re mbstring`.
-3. Fix lode drift (`lode/summary.md` mentions the non-existent `Dockerfile-light`).
+3. ~~Fix lode drift (`lode/summary.md` mentions the non-existent `Dockerfile-light`).~~ Fixed in PR #501.
 
 May warrant its own plan board once this one is Done.
 

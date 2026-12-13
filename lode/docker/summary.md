@@ -31,7 +31,7 @@ flowchart LR
 |---|---|---|
 | `PHP_VERSION` | `8.5` | php:{X}-cli / -alpine base image |
 | `FLAVOUR` | `alpine` | selects `-debian` / `-alpine` stage variants |
-| `TOOLBOX_VERSION` | e.g. `1.112.1` | pins the toolbox build that installs tools |
+| `TOOLBOX_VERSION` | e.g. `1.114.0` | pins the toolbox build that installs tools |
 | `PIE_VERSION` | e.g. `1.6.4` | pins the PIE PHAR release (extension installer, fetched in `pie-downloader`) |
 | `PIE_SHA256` | release asset digest | verifies the downloaded `pie.phar` |
 | `TOOLBOX_EXCLUDED_TAGS` | `exclude-php:${PHP_VERSION}` | hides incompatible tools per PHP version |
