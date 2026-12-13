@@ -11,7 +11,7 @@ flowchart TD
     TAG[git tag v* / release] --> BUILD
     PR[pull request] --> BUILD
 
-    BUILD[Build matrix:<br/>debian/alpine × PHP 8.3/8.4/8.5<br/>build amd64+arm64, load, test, push]
+    BUILD[Build matrix:<br/>debian/alpine × PHP 8.3/8.4/8.5/8.6<br/>build amd64+arm64, load, test, push]
     BUILD -->|push only| VERIFY[Verify:<br/>docker run pushed image<br/>amd64 + arm64 via QEMU]
     MASTER --> AUTO[auto-release job / cron<br/>if last Build green → make release]
     TAG --> RELEASE[release.yml: creates GH release]
@@ -21,7 +21,7 @@ flowchart TD
 
 ## Tag scheme (computed in build.yml)
 
-- `master` push or daily cron: `php8.3-debian`, `php8.3` (only for newest PHP on newest flavour), `debian`, `alpine`, `latest`.
+- `master` push or daily cron: `php8.3-debian`, ..., `php8.6-debian`, `php8.6` (per-version tags; `debian`, `alpine`, `latest` go only to the newest PHP on the newest flavour).
 - Git tag `vX.Y.Z`: `X.Y.Z-{flavour}`, `X.Y-{flavour}`, `X.Y.Z-php{V}`, `X.Y-php{V}`, `X.Y.Z-php{V}-{flavour}`, ... plus plain `X.Y.Z` for newest combo. Patch tags are immutable once published.
 - Push condition: tag ref or master, and repository owner is `jakzal` (forks never push).
 

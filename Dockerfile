@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.4
 
-ARG PHP_VERSION=8.5
+ARG PHP_VERSION=8.6
 ARG TOOLBOX_EXCLUDED_TAGS="exclude-php:${PHP_VERSION}"
 ARG TOOLBOX_VERSION="1.114.0"
 ARG PIE_VERSION="1.6.4"
@@ -10,7 +10,7 @@ ARG FLAVOUR="alpine"
 
 # Debian PHP with dependencies needed for final image
 FROM php:${PHP_VERSION}-cli AS php-base-debian
-ARG DEBIAN_LIB_DEPS="zlib1g-dev libzip-dev libbz2-dev libicu-dev"
+ARG DEBIAN_LIB_DEPS="zlib1g-dev libzip-dev libbz2-dev libicu-dev libonig-dev"
 ARG DEBIAN_TOOL_DEPS="git graphviz jq make unzip gpg dirmngr gpg-agent openssh-client"
 ARG TARGETARCH
 RUN  rm /etc/apt/apt.conf.d/docker-clean # enables apt caching
@@ -22,7 +22,7 @@ RUN --mount=type=cache,target=/var/cache/apt,target=/var/cache/apt,sharing=locke
 
 # Alpine PHP with dependencies needed for final image
 FROM php:${PHP_VERSION}-alpine as php-base-alpine
-ARG ALPINE_LIB_DEPS="zlib-dev libzip-dev bzip2-dev icu-dev"
+ARG ALPINE_LIB_DEPS="zlib-dev libzip-dev bzip2-dev icu-dev oniguruma-dev"
 ARG ALPINE_TOOL_DEPS="git graphviz jq ttf-freefont make unzip gpgme gnupg-dirmngr openssh-client"
 ARG TARGETARCH
 RUN --mount=type=cache,target=/var/cache/apk,sharing=locked,id=apk-${TARGETARCH} \
@@ -86,8 +86,21 @@ RUN docker-php-ext-enable ast
 
 # Stage that installs the pcov extension via PIE
 FROM builder-base AS pcov-builder
+ARG PHP_VERSION
 RUN --mount=type=secret,id=composer.auth,target=/root/.composer/auth.json \
-    pie install --no-cache pecl/pcov
+    if [ "${PHP_VERSION}" = "8.6" ]; then \
+        # pcov 1.0.12 does not build on php:8.6; the fix (krakjoe/pcov#134) is only
+        # on develop until 1.0.13 tags - pin the exact commit for reproducible builds.
+        pie install --no-cache "pecl/pcov:dev-develop#3795c08561d69ca7f55f693492de59a65a6a182d"; \
+    else \
+        pie install --no-cache pecl/pcov; \
+    fi
+
+
+# Stage that builds mbstring when the base image doesn't ship it (php:8.6 and later
+# no longer compile mbstring in; 8.3-8.5 skip the build to avoid double-loading).
+FROM builder-base AS mbstring-builder
+RUN php -r 'exit(extension_loaded("mbstring") ? 0 : 1);' || docker-php-ext-install mbstring
 
 
 # Stage that builds bcmath
@@ -127,6 +140,8 @@ COPY --link --from=ast-builder /usr/local/lib/php/extensions /usr/local/lib/php/
 COPY --link --from=ast-builder /usr/local/etc/php/conf.d /usr/local/etc/php/conf.d
 COPY --link --from=pcov-builder /usr/local/lib/php/extensions /usr/local/lib/php/extensions
 COPY --link --from=pcov-builder /usr/local/etc/php/conf.d  /usr/local/etc/php/conf.d
+COPY --link --from=mbstring-builder /usr/local/lib/php/extensions /usr/local/lib/php/extensions
+COPY --link --from=mbstring-builder /usr/local/etc/php/conf.d  /usr/local/etc/php/conf.d
 COPY --link --from=bcmath-builder /usr/local/lib/php/extensions /usr/local/lib/php/extensions
 COPY --link --from=bcmath-builder /usr/local/etc/php/conf.d  /usr/local/etc/php/conf.d
 COPY --link --from=intl-builder /usr/local/lib/php/extensions /usr/local/lib/php/extensions
@@ -143,6 +158,7 @@ COPY --link --from=sockets-builder /usr/local/etc/php/conf.d  /usr/local/etc/php
 # Validate the extension configuration
 RUN php --re ast
 RUN php --re pcov
+RUN php --re mbstring
 RUN php --re bcmath
 RUN php --re intl
 RUN php --re zip
