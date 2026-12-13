@@ -35,18 +35,6 @@ May warrant its own plan board once this one is Done.
 
 ## Backlog
 
-### T-004 Update lode, verify, open PR
-
-`lode/docker/summary.md`: PIE stage + `PIE_VERSION` arg + pinned pcov install. `lode/practices.md`: third-party extension installs go through PIE; no pecl anywhere; PIE requires PHP ≥ 8.1 (note for future version support decisions).
-
-Verify: full CI green (6 Build jobs + Verify); optional local `docker run --rm <tag> php /tools/toolbox test`.
-
-Open PR referencing docker-library/php#1654 and the PIE docs, and noting that PR #499 follows with the 8.6-specific resolution.
-
-#### History
-
-- 2026-12-13T13:42 registered
-
 ## In Progress
 
 ## In Review
@@ -74,6 +62,23 @@ Acceptance: `php --re pcov` passes and all 6 Build jobs are green.
 - 2026-12-13T13:42 registered
 - 2026-12-13T13:56 → In Progress (agent) — owner decision: stable extensions float on latest compatible stable; no PCOV_VERSION pin
 - 2026-12-13T13:57 → In Review (agent) — code done, pcov floats latest compatible stable; acceptance (php --re pcov + 6 Build jobs) pending CI
+
+### T-004 Update lode, verify, open PR
+
+`lode/docker/summary.md`: PIE stage + `PIE_VERSION` arg + pinned pcov install. `lode/practices.md`: third-party extension installs go through PIE; no pecl anywhere; PIE requires PHP ≥ 8.1 (note for future version support decisions).
+
+Verify: full CI green (6 Build jobs + Verify); optional local `docker run --rm <tag> php /tools/toolbox test`.
+
+Open PR referencing docker-library/php#1654 and the PIE docs, and noting that PR #499 follows with the 8.6-specific resolution.
+
+#### History
+
+- 2026-12-13T13:42 registered
+- 2026-12-13T14:34 → In Review (agent) — PR open + lode updated; awaiting CI on 248845f — 6 Build jobs in progress (Verify only runs post-merge)
+
+#### Notes
+
+- PR: #501 (opened by owner; head 248845f)
 
 ## Done
 
