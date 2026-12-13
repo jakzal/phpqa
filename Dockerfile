@@ -48,6 +48,15 @@ RUN --mount=type=cache,target=/var/cache/apk,sharing=locked,id=apk-${TARGETARCH}
     apk add --no-cache ${PHPIZE_DEPS} linux-headers
 
 
+# Stage containing the downloaded PIE PHAR
+FROM --platform=${BUILDPLATFORM} alpine AS pie-downloader
+WORKDIR /
+ARG PIE_VERSION
+ARG PIE_SHA256
+RUN wget -O pie.phar "https://github.com/php/pie/releases/download/${PIE_VERSION}/pie.phar" \
+    && echo "${PIE_SHA256}  pie.phar" | sha256sum -c -
+
+
 # PHP with dependencies needed for building the tools
 FROM builder-base-${FLAVOUR} as builder-base
 RUN docker-php-source extract
@@ -147,15 +156,6 @@ FROM --platform=${BUILDPLATFORM} alpine AS toolbox-downloader
 WORKDIR /
 ARG TOOLBOX_VERSION
 RUN wget https://github.com/jakzal/toolbox/releases/download/v${TOOLBOX_VERSION}/toolbox.phar
-
-
-# Stage containing the downloaded PIE PHAR
-FROM --platform=${BUILDPLATFORM} alpine AS pie-downloader
-WORKDIR /
-ARG PIE_VERSION
-ARG PIE_SHA256
-RUN wget -O pie.phar "https://github.com/php/pie/releases/download/${PIE_VERSION}/pie.phar" \
-    && echo "${PIE_SHA256}  pie.phar" | sha256sum -c -
 
 
 # PHP with all extensions needed, correctly configured
