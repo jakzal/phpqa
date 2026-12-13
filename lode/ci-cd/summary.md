@@ -31,6 +31,13 @@ flowchart TD
 - `make next-patch-release` bumps the patch digit; `make release` rewrites README, commits, tags, pushes, creates the GH release (`hub release create`, "🤖 Automagically created release.").
 - `make auto-release` gates the release on the last `Build` conclusion being `success`.
 
+### Version-detection contract (README ⇄ Makefile)
+
+- `readme-release` greps the **first** `jakzal/phpqa/blob/v…` link in README.md and extracts the tag — the `v` prefix is load-bearing.
+- `update-readme-release` rewrites only `*`-bullet lines (`/^*/`); the current-tags tables use `*` bullets, the Legacy section uses `-` bullets and keeps its old `v…` links.
+- Invariant: current-tags links must read `blob/vX.Y.Z/Dockerfile`. If the `v` is dropped, the first `blob/v` match falls through to a Legacy entry, the sed targets a version that doesn't exist on `*` lines, `git commit` has nothing to commit, and the Release workflow fails with GNU make's exit code 2.
+- Rationale/lesson: hand-edit 498fa1c (fixing the doubled-`v` release cdefcf5 "Release vv1.126.0") rewrote current links as `blob/1.126.0/…`, silently breaking version detection — every Release run since failed with exit code 2 without creating anything.
+
 ## Test step in CI
 
 `docker run --rm --pull never $BUILD_TAG php /tools/toolbox test` — toolbox runs its own smoke test for every installed tool; `docker run ... $BUILD_TAG` with no args lists tools.
