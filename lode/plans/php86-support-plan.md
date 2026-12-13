@@ -35,21 +35,6 @@ From the PR #499 review (2026-12-13) and where each item is handled:
 
 ## Backlog
 
-### T-006 Add PHP 8.6 to the build matrix and tags
-
-Re-apply the matrix bump (previously reviewed as complete in PR #499, commit 9faba3b):
-
-- `.github/workflows/build.yml`: build and verify job matrices `php: ['8.3', '8.4', '8.5', '8.6']`; `LATEST_PHP_VERSION="8.6"`.
-- `Dockerfile`: `ARG PHP_VERSION=8.6`.
-- `Makefile`: `PHP_VERSIONS := 8.3 8.4 8.5 8.6`.
-- `README.md`: `php8.6` / `php8.6-alpine` tag lines in the Debian and Alpine tables; re-point the "Updated daily / on patch version change / never updated" examples to `php8.6`.
-
-Acceptance: CI matrix renders 8 Build jobs; `make build` defaults to 8.6.
-
-#### History
-
-- 2026-12-13T13:48 registered
-
 ### T-007 Resolve pcov on php:8.6 (dev-stability)
 
 On php:8.6, stable pcov 1.0.12 cannot compile. Prefer a PIE dev-version pin (`pecl/pcov:dev-develop` locked to krakjoe/pcov commit `3795c08561d69ca7f55f693492de59a65a6a182d`, which contains the 8.6 build fix krakjoe/pcov#134) if PIE pins dev versions reproducibly (check `pie install --help` + https://php.github.io/pie/). Otherwise: an 8.6-only pinned-source fallback — downloader stage cloning krakjoe/pcov at that commit, phpize build mirroring `ast-builder` — while 8.3–8.5 keep the PIE stable install. Revisit when upstream tags 1.0.13.
@@ -81,6 +66,22 @@ Verify: full CI green (8 Build jobs + Verify); optional local `docker run --rm <
 - 2026-12-13T13:48 registered
 
 ## In Progress
+
+### T-006 Add PHP 8.6 to the build matrix and tags
+
+Re-apply the matrix bump (previously reviewed as complete in PR #499, commit 9faba3b):
+
+- `.github/workflows/build.yml`: build and verify job matrices `php: ['8.3', '8.4', '8.5', '8.6']`; `LATEST_PHP_VERSION="8.6"`.
+- `Dockerfile`: `ARG PHP_VERSION=8.6`.
+- `Makefile`: `PHP_VERSIONS := 8.3 8.4 8.5 8.6`.
+- `README.md`: `php8.6` / `php8.6-alpine` tag lines in the Debian and Alpine tables; re-point the "Updated daily / on patch version change / never updated" examples to `php8.6`.
+
+Acceptance: CI matrix renders 8 Build jobs; `make build` defaults to 8.6.
+
+#### History
+
+- 2026-12-13T13:48 registered
+- 2026-12-13T20:12 → In Progress (agent) — owner approved plan: Dockerfile-only pcov pin, git switch php8.6
 
 ## In Review
 
