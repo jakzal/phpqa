@@ -48,6 +48,11 @@ Verify: full CI green (8 Build jobs + Verify); optional local `docker run --rm <
 - 2026-12-13T13:48 registered
 - 2026-12-13T20:12 → In Progress (agent)
 
+#### Notes
+
+- Pushed 7822fa8 / 3b17e8e / 18f8688 / cf164f3 to PR #499 (php8.6 -> master)
+- GitHub Actions had not registered the cf164f3 run within ~5 min of the push (1abae06 run was green); monitoring
+
 ## In Review
 
 ### T-006 Add PHP 8.6 to the build matrix and tags
