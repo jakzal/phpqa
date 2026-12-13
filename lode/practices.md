@@ -22,3 +22,4 @@
 - Multi-stage: `php-base-*` (runtime deps) → `builder-base-*` (compile deps) → tool-builder stages → final stage. Flavour is switched by stage-name suffix (`-debian` / `-alpine`), not by duplicated files.
 - Buildkit cache mounts (`type=cache` for apt/apk, keyed by `$TARGETARCH`) are used for all package managers — preserve them when touching install steps.
 - `docker-php-source extract` in `builder-base` is required before building PHP extensions (e.g. php-ast downloaded from `nikic/php-ast`).
+- Third-party extensions install via PIE (`pie install --no-cache <vendor>/<package>`); the PHAR itself is pinned (`PIE_VERSION` + `PIE_SHA256`, mirroring `TOOLBOX_VERSION`) and requires PHP ≥ 8.1. Extension versions float on the latest compatible stable — pin only dev-branch installs (commit-locked) or as temporary rollback of a known-bad release. Never reintroduce `pecl`/pear.

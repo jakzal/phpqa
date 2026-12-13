@@ -1,6 +1,7 @@
 # Terminology
 
 - **toolbox** — `jakzal/toolbox` repo; defines every QA tool (download URL, install command, tags like `exclude-php:8.5`) and ships a `devkit` PHAR. The image runs tools via `/tools/toolbox`.
+- **PIE** — PHP Installer for Extensions ([php/pie](https://github.com/php/pie)), the official pecl replacement. Pinned PHAR (`PIE_VERSION` + `PIE_SHA256`) in the builder stage; installs third-party extensions from Packagist (`pie install --no-cache <vendor>/<package>`) and enables them via `docker-php-ext-enable` on Docker PHP images. Requires PHP ≥ 8.1.
 - **devkit** — PHAR downloaded from the toolbox release into `./devkit` (git-ignored); used by `make update-readme-tools` and release bookkeeping.
 - **flavour** — OS base of the image: `debian` or `alpine`; selected by the `FLAVOUR` build arg and unified at the `php-base-${FLAVOUR}` / `builder-base-${FLAVOUR}` stage names.
 - **rolling tags** — mutable Docker tags updated on every successful `master` build / daily cron: `latest`, `debian`, `alpine`, `php8.X`, `php8.X-alpine`, `debian`, `alpine`.
